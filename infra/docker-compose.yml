@@ -1,0 +1,40 @@
+version: "3.8"
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  user-service:
+    build: ../user-service
+    environment:
+      DB_HOST: mysql
+      DB_USER: appuser
+      DB_PASS: apppassword
+      DB_NAME: bookstore
+      PORT: 3000
+      JWT_SECRET: "change-me"
+    depends_on:
+      - mysql
+    ports:
+      - "3000:3000"
+
+  catalog-service:
+    build: ../catalog-service
+    environment:
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - catalog-data:/app
+
+volumes:
+  mysql-data:
+  catalog-data:
